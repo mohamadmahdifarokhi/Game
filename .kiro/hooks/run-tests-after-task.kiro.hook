@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Run Tests After Spec Task",
+  "description": "بعد از تکمیل هر تسک spec، تست‌های بک‌اند و فرانت‌اند را اجرا می‌کند تا چک‌پوینت‌ها سبز بمانند.",
+  "version": "1",
+  "when": {
+    "type": "postTaskExecution"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec task was just completed. Run the relevant test suites (backend: `npm test` in backend/, frontend: `npm test` in frontend/) for the code that changed. If any property-based test fails, report the failing property number and the requirement it validates, then fix the root cause before moving on. Do not mark progress as green if tests fail."
+  }
+}

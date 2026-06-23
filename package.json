@@ -1,0 +1,23 @@
+{
+  "name": "telegram-mini-game-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Telegram Mini Game Platform monorepo (NestJS backend, React frontend, shared types)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/shared-types",
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "build:shared": "npm run build --workspace packages/shared-types",
+    "build:backend": "npm run build --workspace backend",
+    "build:frontend": "npm run build --workspace frontend"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,462 @@
+/* =========================================================================
+   Telegram Mini Game Platform — global styles.
+   Instagram-Reels-style vertical game feed: full-viewport slides that snap
+   as you swipe, each running a live game preview, tap to play.
+   ========================================================================= */
+
+:root {
+  --bg-top: #0b1020;
+  --bg-bottom: #161a35;
+  --accent: #22d3ee;
+  --accent-2: #a855f7;
+  --text: #f8fafc;
+  --muted: rgba(226, 232, 240, 0.7);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--bg-bottom);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overscroll-behavior: none;
+}
+
+body {
+  /* Lock the page; the feed itself owns scrolling. */
+  overflow: hidden;
+}
+
+.app {
+  height: 100dvh;
+  width: 100%;
+}
+
+/* --- Loading / error states ------------------------------------------- */
+
+.app--loading,
+.app--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+  padding: 24px;
+  background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+}
+
+.app--loading h1,
+.app--error h1 {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.app--error p[role='alert'] {
+  color: #fb7185;
+}
+
+/* =========================================================================
+   Reels-style feed
+   ========================================================================= */
+
+.game-feed {
+  height: 100dvh;
+  width: 100%;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  background: #000;
+  outline: none;
+}
+
+/* Hide the scrollbar for a clean, full-bleed Reels look. */
+.game-feed::-webkit-scrollbar {
+  display: none;
+}
+.game-feed {
+  scrollbar-width: none;
+}
+
+.game-feed--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100dvh;
+  color: var(--muted);
+}
+
+.game-feed__slide {
+  height: 100dvh;
+  width: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  position: relative;
+}
+
+.game-feed__spacer {
+  height: 100%;
+  width: 100%;
+}
+
+/* --- Preview card (one Reel) ------------------------------------------ */
+
+.game-preview-card {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  user-select: none;
+}
+
+.game-preview-card__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.game-preview-card__asset {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  /* The live preview sits on top; the poster is a quiet fallback. */
+  opacity: 0.25;
+  filter: saturate(1.2);
+}
+
+/* The live, auto-playing game preview fills the slide behind the UI. */
+.reel-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  /* Animated neon fallback when no live chunk renders (e.g. headless). */
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(168, 85, 247, 0.25), transparent 60%),
+    radial-gradient(120% 80% at 50% 100%, rgba(34, 211, 238, 0.22), transparent 60%);
+  animation: reelGlow 6s ease-in-out infinite alternate;
+}
+
+.reel-preview canvas {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+@keyframes reelGlow {
+  from {
+    filter: hue-rotate(0deg) brightness(1);
+  }
+  to {
+    filter: hue-rotate(40deg) brightness(1.12);
+  }
+}
+
+/* Bottom-up gradient scrim so text stays readable over busy previews. */
+.game-preview-card__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.35) 32%,
+    rgba(0, 0, 0, 0) 62%
+  );
+}
+
+.game-preview-card__info {
+  position: relative;
+  z-index: 3;
+  padding: 24px 20px calc(34px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.game-preview-card__name {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+}
+
+.game-preview-card__category {
+  margin: 0;
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #0b1020;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.game-preview-card__description {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
+  max-width: 30ch;
+}
+
+.game-preview-card__personal-best {
+  margin: 4px 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fde68a;
+}
+
+.game-preview-card__start {
+  pointer-events: auto;
+  align-self: flex-start;
+  border: none;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #0b1020;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: linear-gradient(95deg, var(--accent), var(--accent-2));
+  box-shadow: 0 8px 28px rgba(34, 211, 238, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+.game-preview-card__start:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 34px rgba(168, 85, 247, 0.5);
+}
+
+.game-preview-card__start:active {
+  transform: scale(0.97);
+}
+
+.game-preview-card__hint {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: rgba(248, 250, 252, 0.55);
+  pointer-events: none;
+  animation: hintBob 1.8s ease-in-out infinite;
+}
+
+@keyframes hintBob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-4px);
+    opacity: 0.9;
+  }
+}
+
+/* =========================================================================
+   In-game (engine) view + leaderboard
+   ========================================================================= */
+
+.app--playing {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+}
+
+.game-engine {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-engine__container {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.game-engine__container canvas {
+  max-height: 100%;
+  max-width: 100%;
+}
+
+.game-engine__overlay,
+.game-engine__prompt,
+.game-engine__result {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px;
+  background: rgba(11, 16, 32, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.game-engine__hud {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  text-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
+}
+
+.game-engine__final-score {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.game-engine__new-best {
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.game-engine__controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.game-engine__prompt button,
+.game-engine__controls button {
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0b1020;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: linear-gradient(95deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 22px rgba(34, 211, 238, 0.4);
+  transition: transform 0.1s ease;
+}
+
+.game-engine__controls button:active,
+.game-engine__prompt button:active {
+  transform: scale(0.96);
+}
+
+.game-engine__back {
+  filter: grayscale(0.4);
+}
+
+/* Leaderboard panel under the game. */
+.leaderboard {
+  flex: 0 0 auto;
+  max-height: 38dvh;
+  overflow-y: auto;
+  padding: 16px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 16, 32, 0.9);
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.leaderboard__title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.leaderboard__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leaderboard__entry {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.leaderboard__rank {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.leaderboard__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.leaderboard__score {
+  font-weight: 700;
+  color: #fde68a;
+}
+
+.leaderboard__me {
+  margin: 10px 0 0;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.leaderboard__empty,
+.leaderboard__status {
+  color: var(--muted);
+}
+
+.app__ad-slot {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  background: rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,19 @@
+{
+  "enabled": true,
+  "name": "Lint & Type-Check on Save",
+  "description": "هنگام ذخیره فایل‌های TypeScript بک‌اند/فرانت‌اند، lint و type-check اجرا می‌کند.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "backend/**/*.ts",
+      "frontend/**/*.ts",
+      "frontend/**/*.tsx",
+      "packages/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A TypeScript file was saved. Run ESLint and the TypeScript type-check (tsc --noEmit) for the affected app (backend/ or frontend/). Report any lint errors or type errors introduced by the change and fix them. Keep the fix scoped to the edited file's concern."
+  }
+}

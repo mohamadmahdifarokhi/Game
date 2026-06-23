@@ -1,0 +1,72 @@
+# =============================================================================
+# Development Docker composition (Req 13.4, 13.6).
+#
+# Starts the frontend, Backend_API, and MongoDB together. All configuration is
+# sourced from environment variables (loaded from the `.env` file at the repo
+# root — see `.env.example`). Source code is bind-mounted and each app runs in
+# watch mode for fast iteration.
+#
+#   cp .env.example .env   # then fill in real secrets
+#   docker compose -f docker-compose.dev.yml up --build
+# =============================================================================
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-tmg}
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data-dev:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: node:20-alpine
+    working_dir: /app
+    restart: unless-stopped
+    # Install workspace deps then run the NestJS app in watch mode.
+    command: sh -c "npm ci && npm run build --workspace packages/shared-types && npm run start:dev --workspace backend"
+    environment:
+      NODE_ENV: development
+      PORT: "3000"
+      # Inside the compose network MongoDB is reachable at the `mongo` service.
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/tmg}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+      AD_PROVIDER_API_KEY: ${AD_PROVIDER_API_KEY}
+    ports:
+      - "${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - ./:/app
+      # Keep container-installed node_modules isolated from the host.
+      - backend-node-modules:/app/node_modules
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    restart: unless-stopped
+    # Install workspace deps, build shared-types, then run the Vite dev server.
+    command: sh -c "npm ci && npm run build --workspace packages/shared-types && npm run dev --workspace frontend -- --host 0.0.0.0 --port 5173"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:${BACKEND_PORT:-3000}}
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    volumes:
+      - ./:/app
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data-dev:
+  backend-node-modules:
+  frontend-node-modules:

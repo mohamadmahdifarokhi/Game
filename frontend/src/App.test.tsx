@@ -1,0 +1,39 @@
+/**
+ * App wiring tests.
+ *
+ * The static placeholder heading is gone — App now bootstraps auth, fetches the
+ * catalog, and renders the feed. These tests exercise the loading/error shell
+ * and the fast-check setup sanity check. The full end-to-end flow (feed →
+ * engine → score → leaderboard → ad → share) is covered in App.integration.test.tsx.
+ */
+import { render, screen, waitFor } from '@testing-library/react';
+import fc from 'fast-check';
+import { App } from './App';
+import { ApiClient } from './api';
+
+describe('App', () => {
+  it('shows a loading state while authenticating', () => {
+    // No Telegram bridge present, but the auth call hangs on a never-resolving
+    // fetch so the app stays in the authenticating phase.
+    const client = new ApiClient({
+      baseUrl: '',
+      fetchImpl: () => new Promise(() => undefined),
+    });
+    render(<App client={client} />);
+    expect(screen.getByText(/signing in/i)).toBeInTheDocument();
+  });
+
+  it('surfaces an error when auth fails (opened outside Telegram)', async () => {
+    // bootstrapAuth throws MissingInitDataError synchronously when no initData.
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+  });
+
+  // Sanity check that fast-check is wired into the frontend test setup.
+  it('fast-check is available and runs property iterations', () => {
+    fc.assert(
+      fc.property(fc.string(), (s) => [...s].reverse().reverse().join('') === s),
+      { numRuns: 100 },
+    );
+  });
+});

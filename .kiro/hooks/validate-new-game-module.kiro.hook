@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Validate New Game Module",
+  "description": "هنگام ساخت یک مینی‌گیم جدید، بررسی می‌کند که قرارداد GameModule و سازگاری چندسطحی (بات/گروه/کانال) رعایت شده باشد.",
+  "version": "1",
+  "when": {
+    "type": "fileCreated",
+    "patterns": [
+      "frontend/**/games/**/*.ts",
+      "frontend/**/games/**/*.tsx"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A new game file was created under the games directory. Verify it: (1) implements the shared GameModule SDK contract (GameMeta, GameContext, GameResult, GameInstance), (2) uses deterministic seeded RNG from the server-provided serverSeed so it is replay-validatable, (3) reports score and authoritative playTimeMs via the engine, (4) is surface-agnostic so it launches identically from the Mini App, private chat, group, and channel, and (5) is a code-split chunk under 2 MB. List any contract violations and fix them."
+  }
+}

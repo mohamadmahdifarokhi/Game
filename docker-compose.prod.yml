@@ -1,0 +1,61 @@
+# =============================================================================
+# Production Docker composition (Req 13.5, 13.7).
+#
+# Starts the frontend, Backend_API, and MongoDB together using pre-built images
+# from the project Dockerfiles. ALL secrets are read from environment variables
+# rather than committed files (Req 13.7); if a required secret is absent the
+# Backend_API fails startup and reports the missing key (Req 13.8).
+#
+# Provide secrets via the deployment environment or an uncommitted `.env`:
+#   docker compose -f docker-compose.prod.yml up -d --build
+# =============================================================================
+
+services:
+  mongo:
+    image: mongo:7
+    restart: always
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-tmg}
+    volumes:
+      - mongo-data-prod:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: tmg-backend:latest
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/tmg}
+      # Required secrets — sourced exclusively from the environment (Req 13.7).
+      # No defaults: a missing value triggers fail-fast startup (Req 13.8).
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?TELEGRAM_BOT_TOKEN is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      AD_PROVIDER_API_KEY: ${AD_PROVIDER_API_KEY:?AD_PROVIDER_API_KEY is required}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # Frontend talks to the backend through the bundled nginx /api proxy.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/api}
+    image: tmg-frontend:latest
+    restart: always
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data-prod:

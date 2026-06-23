@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "name": "Anti-Cheat Guard Review",
+  "description": "هنگام تغییر کد امتیازدهی یا لیدربورد، اطمینان حاصل می‌کند که لایه‌های انتی‌چیت دور زده نشده‌اند.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "backend/**/score/**/*.ts",
+      "backend/**/leaderboard/**/*.ts",
+      "backend/**/match/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Score, leaderboard, or match code changed. Review the change for anti-cheat regressions: confirm scores are still gated by a valid single-use server session, that replay-mode games recompute the score server-side from (serverSeed, inputLog), that anomaly heuristics and rate limiting remain enforced, and that no path lets a client-supplied score bypass validation. Flag any weakened check and propose a fix."
+  }
+}

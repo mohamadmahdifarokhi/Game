@@ -22,3 +22,11 @@ lerna-debug.log*
 # temp directory
 .temp
 .tmp
+
+# Monorepo workspace build/coverage artifacts
+**/dist
+**/node_modules
+**/coverage
+packages/*/dist
+backend/dist
+frontend/dist
