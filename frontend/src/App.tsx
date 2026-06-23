@@ -40,6 +40,7 @@ import { GameFeed, type GameFeedHandle } from './feed';
 import { LeaderboardPanel } from './feed/LeaderboardPanel';
 import { getGameImporter } from './games/registry';
 import { loadConfig, type AppConfig } from './config';
+import { DEMO_CATALOG, DEMO_PLAYER } from './demo';
 
 /** Injectable seams so the wiring is testable without a real network/Telegram. */
 export interface AppProps {
@@ -130,6 +131,15 @@ export function App({
         setPhase('loading-catalog');
       } catch (err) {
         if (cancelled) return;
+        // Dev/offline fallback: with no backend reachable, drop into a local
+        // demo so the Reels feed is still fully viewable and playable.
+        if (config.allowDevLogin) {
+          setPlayer(DEMO_PLAYER);
+          setItems(DEMO_CATALOG);
+          setCursor(null);
+          setPhase('feed');
+          return;
+        }
         setError(toMessage(err));
         setPhase('error');
       }
@@ -154,6 +164,14 @@ export function App({
         setPhase('feed');
       } catch (err) {
         if (cancelled) return;
+        // Dev/offline fallback: show the local demo catalog (Reels feed) when
+        // the backend catalog can't be fetched.
+        if (config.allowDevLogin) {
+          setItems(DEMO_CATALOG);
+          setCursor(null);
+          setPhase('feed');
+          return;
+        }
         setError(toMessage(err));
         setPhase('error');
       }
@@ -161,7 +179,7 @@ export function App({
     return () => {
       cancelled = true;
     };
-  }, [phase, client]);
+  }, [phase, client, config.allowDevLogin]);
 
   // Pagination seam for the feed (Req 2.6).
   const fetchNextPage = useCallback(

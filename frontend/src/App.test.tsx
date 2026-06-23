@@ -23,10 +23,43 @@ describe('App', () => {
     expect(screen.getByText(/signing in/i)).toBeInTheDocument();
   });
 
-  it('surfaces an error when auth fails (opened outside Telegram)', async () => {
-    // bootstrapAuth throws MissingInitDataError synchronously when no initData.
-    render(<App />);
+  it('surfaces an error when auth fails outside Telegram (no dev login)', async () => {
+    // With dev login disabled (production-like), a failed bootstrap surfaces
+    // the error shell rather than the demo fallback.
+    render(
+      <App
+        config={{
+          apiBaseUrl: '',
+          botUsername: 'tmg_bot',
+          scoreSigningSecret: 'secret',
+          allowDevLogin: false,
+        }}
+      />,
+    );
     await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+  });
+
+  it('falls back to the demo feed when auth fails and dev login is allowed', async () => {
+    // No backend reachable + allowDevLogin → the Reels feed renders from the
+    // local demo catalog so the app is viewable/playable offline.
+    const client = new ApiClient({
+      baseUrl: '',
+      fetchImpl: async () => {
+        throw new Error('no backend');
+      },
+    });
+    render(
+      <App
+        client={client}
+        config={{
+          apiBaseUrl: '',
+          botUsername: 'tmg_bot',
+          scoreSigningSecret: 'secret',
+          allowDevLogin: true,
+        }}
+      />,
+    );
+    await waitFor(() => expect(screen.getByTestId('game-feed')).toBeInTheDocument());
   });
 
   // Sanity check that fast-check is wired into the frontend test setup.

@@ -1,0 +1,6 @@
+
+ RUN  v1.6.1 /home/tgp-dev/Documents/Game/frontend
+
+ ✓ src/feed/feed-navigation.test.ts  (12 tests) 13ms
+ ✓ src/feed/feed-pagination.property.test.ts  (2 tests) 24ms
+ ✓ src/feed/feed-navigation.property.test.ts  (2 tests) 66ms

@@ -14,6 +14,9 @@ const proxyTarget = process.env.VITE_DEV_PROXY_TARGET ?? 'http://backend:3000';
 
 export default defineConfig({
   plugins: [react()],
+  // The default cache dir (node_modules/.vite) can be left root-owned by an
+  // earlier containerized run; allow overriding it with a writable location.
+  cacheDir: process.env.VITE_CACHE_DIR || undefined,
   server: {
     proxy: {
       // Strip the `/api` prefix before forwarding (backend has no prefix).
