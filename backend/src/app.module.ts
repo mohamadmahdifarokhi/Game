@@ -11,6 +11,7 @@ import { BotModule } from './bot';
 import { MatchModule } from './match';
 import { LeaderboardModule } from './leaderboard';
 import { ChatSessionModule } from './chat-session';
+import { EngagementModule } from './engagement';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ChatSessionModule } from './chat-session';
     BotModule,
     MatchModule,
     ChatSessionModule,
+    EngagementModule,
   ],
   controllers: [AppController],
   providers: [AppService],

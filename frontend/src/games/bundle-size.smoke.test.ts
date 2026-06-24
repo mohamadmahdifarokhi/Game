@@ -30,7 +30,7 @@ const GAMES_DIR = dirname(fileURLToPath(import.meta.url));
 /** The 2 MB per-game budget from Requirement 4.2 (megabytes = 1024 * 1024). */
 const MAX_CHUNK_BYTES = 2 * 1024 * 1024;
 
-/** All 20 launch games; each is its own code-split chunk under `<gameId>/index.ts`. */
+/** All 50 launch games; each is its own code-split chunk under `<gameId>/index.ts`. */
 const GAME_IDS = [
   'tap-rush',
   'color-match',
@@ -52,6 +52,40 @@ const GAME_IDS = [
   'precision-ring',
   'tile-tap',
   'bubble-shoot',
+  // Wave 2 (21–50)
+  'whack-a-mole',
+  'laser-dodge',
+  'quick-draw',
+  'fruit-slash',
+  'circle-pulse',
+  'space-shooter',
+  'lane-runner',
+  'asteroid-belt',
+  'helix-drop',
+  'jetpack-dash',
+  'gravity-flip',
+  'tower-climb',
+  'knife-hit',
+  'perfect-park',
+  'rope-cut',
+  'bounce-ball',
+  'sliding-puzzle',
+  'color-flood',
+  'number-merge',
+  'pipe-connect',
+  'mahjong-match',
+  'sudoku-mini',
+  'sequence-recall',
+  'spot-difference',
+  'maze-memory',
+  'word-guess',
+  'anagram-rush',
+  'typing-sprint',
+  'beat-runner',
+  'piano-cascade',
+  // Wave 3 (avatar showcase)
+  'ninja-run',
+  'hungry-blob',
 ] as const;
 
 /** Bundle a single game entry the way a production code-split chunk is built. */

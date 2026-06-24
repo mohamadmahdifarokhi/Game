@@ -12,3 +12,4 @@ export * from './catalog';
 export * from './scores';
 export * from './leaderboard';
 export * from './ads';
+export * from './engagement';

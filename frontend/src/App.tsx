@@ -20,7 +20,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   GamePreview,
+  LeaderboardRange,
   LeaderboardResponse,
+  LeaderboardScope,
   PlayerDTO,
 } from '@tmg/shared-types';
 import {
@@ -38,6 +40,7 @@ import { SessionAssetLoader, type FetchLike as AssetFetchLike } from './engine/a
 import { GameEngineView } from './engine/GameEngineView';
 import { GameFeed, type GameFeedHandle } from './feed';
 import { LeaderboardPanel } from './feed/LeaderboardPanel';
+import { SocialPanel } from './feed/SocialPanel';
 import { getGameImporter } from './games/registry';
 import { loadConfig, type AppConfig } from './config';
 import { DEMO_CATALOG, DEMO_PLAYER } from './demo';
@@ -86,6 +89,8 @@ export function App({
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardResponse | null>(null);
   const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardScope, setLeaderboardScope] = useState<LeaderboardScope>('global');
+  const [leaderboardRange, setLeaderboardRange] = useState<LeaderboardRange>('alltime');
   const [adEligible, setAdEligible] = useState(false);
 
   const feedRef = useRef<GameFeedHandle | null>(null);
@@ -203,12 +208,12 @@ export function App({
     }
   }, []);
 
-  // Refresh the leaderboard display for a game (Req 9.1).
+  // Refresh the leaderboard display for a game (Req 9.1, 10.1).
   const refreshLeaderboard = useCallback(
-    async (gameId: string) => {
+    async (gameId: string, scope: LeaderboardScope, range: LeaderboardRange) => {
       setLeaderboardLoading(true);
       try {
-        const board = await fetchLeaderboard(client, gameId);
+        const board = await fetchLeaderboard(client, gameId, { scope, range });
         setLeaderboard(board);
       } catch {
         setLeaderboard(null);
@@ -219,10 +224,20 @@ export function App({
     [client],
   );
 
+  // Refetch whenever the active game, scope, or range changes (Req 9.1, 10.1).
+  useEffect(() => {
+    if (phase !== 'playing' || !activeGameId) {
+      return;
+    }
+    void refreshLeaderboard(activeGameId, leaderboardScope, leaderboardRange);
+  }, [phase, activeGameId, leaderboardScope, leaderboardRange, refreshLeaderboard]);
+
   // 3. Start a game: capture feed position and mount the engine (Req 3.1, 3.5).
   const handleStartGame = useCallback((gameId: string) => {
     capturedPosition.current = feedRef.current?.capturePosition() ?? null;
     setLeaderboard(null);
+    setLeaderboardScope('global');
+    setLeaderboardRange('alltime');
     setAdEligible(false);
     setActiveGameId(gameId);
     setPhase('playing');
@@ -231,10 +246,10 @@ export function App({
   // 4. After a game ends: refresh leaderboard + check ad eligibility (Req 9.1, 11.1).
   const handleResult = useCallback(
     (info: { gameId: string; score: number }) => {
-      void refreshLeaderboard(info.gameId);
+      void refreshLeaderboard(info.gameId, leaderboardScope, leaderboardRange);
       void checkInterstitialEligibility(client, info.gameId).then(setAdEligible);
     },
-    [client, refreshLeaderboard],
+    [client, refreshLeaderboard, leaderboardScope, leaderboardRange],
   );
 
   // Return to the feed and restore the captured position (Req 3.4, 3.5).
@@ -306,7 +321,16 @@ export function App({
           <p role="alert">Scoring is unavailable in this environment.</p>
         )}
 
-        <LeaderboardPanel leaderboard={leaderboard} loading={leaderboardLoading} />
+        <LeaderboardPanel
+          leaderboard={leaderboard}
+          loading={leaderboardLoading}
+          scope={leaderboardScope}
+          range={leaderboardRange}
+          onScopeChange={setLeaderboardScope}
+          onRangeChange={setLeaderboardRange}
+        />
+
+        <SocialPanel client={client} gameId={activeGameId} />
 
         {adEligible && (
           <p className="app__ad-slot" data-testid="ad-eligible" role="note">

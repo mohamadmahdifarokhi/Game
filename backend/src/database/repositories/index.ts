@@ -7,3 +7,4 @@ export * from './ad-impression.repository';
 export * from './rejected-score.repository';
 export * from './flagged-score.repository';
 export * from './quarantined-score.repository';
+export * from './engagement.repository';

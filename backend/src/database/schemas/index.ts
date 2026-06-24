@@ -7,3 +7,6 @@ export * from './ad-impression.schema';
 export * from './rejected-score.schema';
 export * from './flagged-score.schema';
 export * from './quarantined-score.schema';
+export * from './game-like.schema';
+export * from './game-favorite.schema';
+export * from './game-comment.schema';

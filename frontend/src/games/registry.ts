@@ -16,7 +16,7 @@ import type { GameModuleImporter } from '../engine/module-cache';
 type ChunkImporter = () => Promise<{ default: GameModule }>;
 
 /**
- * Registry of all 20 launch games. Keys MUST match the catalog `gameId` and
+ * Registry of all 50 launch games. Keys MUST match the catalog `gameId` and
  * the game's `meta.id`. Values are literal dynamic imports so Vite splits each
  * game into its own chunk.
  */
@@ -46,6 +46,49 @@ export const GAME_IMPORTERS: Readonly<Record<string, ChunkImporter>> = {
   'simon-says': () => import('./simon-says'),
   'word-chain': () => import('./word-chain'),
   'rhythm-tap': () => import('./rhythm-tap'),
+
+  // --- Wave 2 (games 21–50) ------------------------------------------------
+  // Reflex
+  'whack-a-mole': () => import('./whack-a-mole'),
+  'laser-dodge': () => import('./laser-dodge'),
+  'quick-draw': () => import('./quick-draw'),
+  'fruit-slash': () => import('./fruit-slash'),
+  'circle-pulse': () => import('./circle-pulse'),
+  // Arcade
+  'space-shooter': () => import('./space-shooter'),
+  'lane-runner': () => import('./lane-runner'),
+  'asteroid-belt': () => import('./asteroid-belt'),
+  'helix-drop': () => import('./helix-drop'),
+  'jetpack-dash': () => import('./jetpack-dash'),
+  'gravity-flip': () => import('./gravity-flip'),
+  'tower-climb': () => import('./tower-climb'),
+  // Precision
+  'knife-hit': () => import('./knife-hit'),
+  'perfect-park': () => import('./perfect-park'),
+  'rope-cut': () => import('./rope-cut'),
+  'bounce-ball': () => import('./bounce-ball'),
+  // Puzzle
+  'sliding-puzzle': () => import('./sliding-puzzle'),
+  'color-flood': () => import('./color-flood'),
+  'number-merge': () => import('./number-merge'),
+  'pipe-connect': () => import('./pipe-connect'),
+  'mahjong-match': () => import('./mahjong-match'),
+  'sudoku-mini': () => import('./sudoku-mini'),
+  // Memory
+  'sequence-recall': () => import('./sequence-recall'),
+  'spot-difference': () => import('./spot-difference'),
+  'maze-memory': () => import('./maze-memory'),
+  // Word
+  'word-guess': () => import('./word-guess'),
+  'anagram-rush': () => import('./anagram-rush'),
+  'typing-sprint': () => import('./typing-sprint'),
+  // Rhythm
+  'beat-runner': () => import('./beat-runner'),
+  'piano-cascade': () => import('./piano-cascade'),
+
+  // --- Wave 3: character/avatar showcase games -----------------------------
+  'ninja-run': () => import('./ninja-run'),
+  'hungry-blob': () => import('./hungry-blob'),
 };
 
 /** The set of registered game ids (stable order matches the registry above). */

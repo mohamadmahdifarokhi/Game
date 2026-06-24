@@ -20,6 +20,12 @@ import {
   QuarantinedScoreSchema,
   Score,
   ScoreSchema,
+  GameLike,
+  GameLikeSchema,
+  GameFavorite,
+  GameFavoriteSchema,
+  GameComment,
+  GameCommentSchema,
 } from './schemas';
 import {
   AdImpressionRepository,
@@ -31,6 +37,7 @@ import {
   FlaggedScoreRepository,
   QuarantinedScoreRepository,
   ScoreRepository,
+  EngagementRepository,
 } from './repositories';
 import {
   ChatSession,
@@ -51,6 +58,9 @@ const MODELS = MongooseModule.forFeature([
   { name: QuarantinedScore.name, schema: QuarantinedScoreSchema },
   { name: ChatSession.name, schema: ChatSessionSchema },
   { name: ChatSessionScore.name, schema: ChatSessionScoreSchema },
+  { name: GameLike.name, schema: GameLikeSchema },
+  { name: GameFavorite.name, schema: GameFavoriteSchema },
+  { name: GameComment.name, schema: GameCommentSchema },
 ]);
 
 const REPOSITORIES = [
@@ -63,6 +73,7 @@ const REPOSITORIES = [
   RejectedScoreRepository,
   FlaggedScoreRepository,
   QuarantinedScoreRepository,
+  EngagementRepository,
 ];
 
 /**
