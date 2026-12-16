@@ -11,7 +11,7 @@
 # bundled nginx reverse-proxies to the backend service.
 
 # ---------- Stage 1: install + build ----------
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Vite inlines VITE_-prefixed env vars at build time.

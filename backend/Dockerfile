@@ -7,7 +7,7 @@
 #   docker build -f backend/Dockerfile -t tmg-backend .
 
 # ---------- Stage 1: install + build ----------
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 # Copy workspace manifests first to maximize layer caching.
@@ -28,7 +28,7 @@ RUN npm run build --workspace packages/shared-types \
   && npm run build --workspace backend
 
 # ---------- Stage 2: production runtime ----------
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 ENV NODE_ENV=production
 WORKDIR /app
 
